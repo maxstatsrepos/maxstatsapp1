@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, TriangleAlert, X } from "lucide-react";
 
-/* ------------------------------------------------------------------ Ring */
 export function Ring({
   value,
   size = 96,
@@ -86,7 +85,6 @@ export function Ring({
   );
 }
 
-/* ------------------------------------------------------------------- Bar */
 export function Bar({
   value,
   color = "#f95c4b",
@@ -131,7 +129,6 @@ export function Bar({
   );
 }
 
-/* -------------------------------------------------------------- ErrorBox */
 export function ErrorBox({
   message,
   onRetry,
@@ -154,7 +151,6 @@ export function ErrorBox({
   );
 }
 
-/* ----------------------------------------------------------- SectionTitle */
 export function SectionTitle({
   children,
   right,
@@ -170,7 +166,6 @@ export function SectionTitle({
   );
 }
 
-/* --------------------------------------------------------------- Spinner */
 export function Spinner({ size = 14 }: { size?: number }) {
   return (
     <span
@@ -181,7 +176,6 @@ export function Spinner({ size = 14 }: { size?: number }) {
   );
 }
 
-/* ----------------------------------------------------------------- Toast */
 type ToastItem = { id: number; text: string; kind?: "ok" | "error" };
 
 export function useToast() {
@@ -223,5 +217,4 @@ export function useToast() {
   return { push, ToastHost };
 }
 
-/* ------------------------------------------------------------------ Misc */
 export { hora, diaLargo, fechaLocal, fechaAjustada, tzLabel, TZ } from "@/lib/time";
