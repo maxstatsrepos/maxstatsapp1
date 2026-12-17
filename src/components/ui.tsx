@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, type ReactNode } from "react";
-import { TriangleAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Check, TriangleAlert, X } from "lucide-react";
 
+/* ------------------------------------------------------------------ Ring */
 export function Ring({
   value,
   size = 96,
@@ -21,7 +22,12 @@ export function Ring({
   colorByValue?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
-  const v = Math.max(0, Math.min(100, value));
+  const [v, setV] = useState(0);
+
+  useEffect(() => {
+    const t = setTimeout(() => setV(Math.max(0, Math.min(100, value))), 80);
+    return () => clearTimeout(t);
+  }, [value]);
 
   let c1 = from;
   let c2 = to;
@@ -80,18 +86,26 @@ export function Ring({
   );
 }
 
+/* ------------------------------------------------------------------- Bar */
 export function Bar({
   value,
   color = "#f95c4b",
   height = 8,
   delay = 0,
+  marker,
 }: {
   value: number;
   color?: string;
   height?: number;
   delay?: number;
+  marker?: number;
 }) {
-  const w = Math.max(0, Math.min(100, value));
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setW(Math.max(0, Math.min(100, value))), 60 + delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+
   return (
     <div
       className="relative w-full overflow-hidden rounded-full bg-ink-700"
@@ -102,13 +116,22 @@ export function Bar({
         style={{
           width: `${w}%`,
           background: `linear-gradient(90deg, ${color}, ${color}dd)`,
-          transition: `width 0.9s cubic-bezier(0.2,0.8,0.2,1) ${delay}ms`,
+          transition: "width 0.9s cubic-bezier(0.2,0.8,0.2,1)",
+          willChange: "width",
         }}
       />
+      {marker != null && (
+        <span
+          aria-hidden
+          className="absolute inset-y-0 w-px bg-white/20"
+          style={{ left: `${Math.max(0, Math.min(100, marker))}%` }}
+        />
+      )}
     </div>
   );
 }
 
+/* -------------------------------------------------------------- ErrorBox */
 export function ErrorBox({
   message,
   onRetry,
@@ -131,6 +154,7 @@ export function ErrorBox({
   );
 }
 
+/* ----------------------------------------------------------- SectionTitle */
 export function SectionTitle({
   children,
   right,
@@ -145,3 +169,59 @@ export function SectionTitle({
     </div>
   );
 }
+
+/* --------------------------------------------------------------- Spinner */
+export function Spinner({ size = 14 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]"
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+/* ----------------------------------------------------------------- Toast */
+type ToastItem = { id: number; text: string; kind?: "ok" | "error" };
+
+export function useToast() {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const counter = useRef(0);
+
+  const push = (text: string, kind: ToastItem["kind"] = "ok") => {
+    const id = ++counter.current;
+    setItems((s) => [...s, { id, text, kind }]);
+    setTimeout(() => {
+      setItems((s) => s.filter((t) => t.id !== id));
+    }, 2600);
+  };
+
+  const ToastHost = (
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-6">
+      {items.map((t) => (
+        <div
+          key={t.id}
+          role="status"
+          aria-live="polite"
+          className={`animate-pop pointer-events-auto flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm shadow-lg backdrop-blur ${
+            t.kind === "error"
+              ? "border-red-400/30 bg-red-500/10 text-red-200"
+              : "border-coral/30 bg-ink-800/90 text-slate-100"
+          }`}
+        >
+          {t.kind === "error" ? (
+            <X size={15} aria-hidden />
+          ) : (
+            <Check size={15} aria-hidden />
+          )}
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+
+  return { push, ToastHost };
+}
+
+/* ------------------------------------------------------------------ Misc */
+export { hora, diaLargo, fechaLocal, fechaAjustada, tzLabel, TZ } from "@/lib/time";
