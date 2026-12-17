@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.railway.up.maxstatsapp1_production.twa",
+        "sha256_cert_fingerprints": ["D7:48:FE:21:A2:B0:2F:A1:B7:A8:6A:FF:24:D7:D5:A9:CB:5F:ED:80:64:AB:42:19:B0:D0:80:7E:24:BA:D4:88"]
+      }
+    }]
