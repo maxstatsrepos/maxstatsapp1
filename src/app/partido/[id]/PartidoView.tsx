@@ -43,7 +43,9 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
     setA(null);
     setPaso(0);
     try {
-      const r = await fetch(`/api/partido/${id}?liga=${liga}`);
+      const r = await fetch(`/api/partido/${id}?liga=${liga}`, {
+        cache: "no-store",
+      });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "No pude analizar el partido");
       setA(j);
@@ -91,7 +93,7 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
           <Ring value={72} size={88} stroke={5}>
             <CircleDot
               size={26}
-              className="animate-pulse text-cyan-300"
+              className="animate-pulse text-coral"
               strokeWidth={1.6}
             />
           </Ring>
@@ -115,9 +117,9 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
     maxp === prob["1"] ? info.home : maxp === prob["2"] ? info.away : "Empate";
   const conf =
     maxp > 50
-      ? { t: "Alta", c: "text-cyan-300" }
+      ? { t: "Alta", c: "text-coral" }
       : maxp > 40
-        ? { t: "Media", c: "text-indigo-300" }
+        ? { t: "Media", c: "text-amber-300" }
         : { t: "Baja", c: "text-slate-400" };
   const fecha = fechaLocal(info.utcDate);
   const yaEmpezado = new Date(info.utcDate).getTime() <= Date.now();
@@ -126,7 +128,6 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
     <div className="space-y-4 pb-24">
       {back}
 
-      {/* Cabecera */}
       <section className="card animate-fade-up p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex w-[40%] flex-col items-center gap-2.5 text-center">
@@ -153,38 +154,35 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
         </div>
       </section>
 
-      {/* Veredicto (dominante) */}
       <section
-        className="animate-fade-up relative overflow-hidden rounded-3xl border border-cyan-300/25 bg-gradient-to-br from-cyan-400/10 via-ink-900/40 to-indigo-500/10 p-5 shadow-[0_20px_60px_-30px_rgba(34,211,238,0.5)]"
+        className="animate-fade-up relative overflow-hidden rounded-3xl border border-coral/25 bg-gradient-to-br from-coral/10 via-ink-900/40 to-coral-soft/5 p-5 shadow-[0_20px_60px_-30px_rgba(249,92,75,0.5)]"
         style={{ animationDelay: "60ms" }}
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/10 blur-2xl"
+          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-coral/10 blur-2xl"
         />
         <div className="relative flex items-center gap-5">
           <Ring value={maxp} size={104} stroke={9}>
             <span className="text-2xl font-bold tnum">{maxp.toFixed(0)}%</span>
           </Ring>
           <div className="min-w-0">
-            <p className="label text-cyan-300">Predicción</p>
+            <p className="label text-coral">Predicción</p>
             <p className="mt-1 truncate text-xl font-bold">{pred}</p>
             <p className="mt-0.5 text-xs text-mute">
-              Confianza{" "}
-              <span className={`font-bold ${conf.c}`}>{conf.t}</span>
+              Confianza <span className={`font-bold ${conf.c}`}>{conf.t}</span>
             </p>
           </div>
         </div>
       </section>
 
-      {/* 1X2 */}
       <section className="card animate-fade-up p-5" style={{ animationDelay: "120ms" }}>
         <p className="label mb-4">Probabilidades 1X2</p>
         <div className="space-y-3.5">
           {[
-            { l: "Local", v: prob["1"], c: "#22d3ee" },
-            { l: "Empate", v: prob.X, c: "#818cf8" },
-            { l: "Visitante", v: prob["2"], c: "#64748b" },
+            { l: "Local", v: prob["1"], c: "#f95c4b" },
+            { l: "Empate", v: prob.X, c: "#a69b98" },
+            { l: "Visitante", v: prob["2"], c: "#ff9a8b" },
           ].map((r, i) => (
             <div key={r.l}>
               <div className="mb-1.5 flex justify-between text-sm">
@@ -199,13 +197,12 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
         </div>
       </section>
 
-      {/* IA */}
       {ia && (
         <section
-          className="animate-fade-up relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-cyan-400/10 to-indigo-500/10 p-5"
+          className="animate-fade-up relative overflow-hidden rounded-3xl border border-coral/20 bg-gradient-to-br from-coral/10 to-coral-soft/5 p-5"
           style={{ animationDelay: "180ms" }}
         >
-          <p className="label flex items-center gap-1.5 text-cyan-300">
+          <p className="label flex items-center gap-1.5 text-coral">
             <Sparkles size={13} aria-hidden /> Análisis de Max
           </p>
           <p className="mt-3 max-w-prose text-[14.5px] leading-relaxed text-slate-200">
@@ -214,14 +211,13 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
         </section>
       )}
 
-      {/* xG */}
       <section className="card animate-fade-up p-5" style={{ animationDelay: "220ms" }}>
         <p className="label mb-4 flex items-center gap-1.5">
           <Crosshair size={13} aria-hidden /> Goles esperados (xG)
         </p>
         <div className="grid grid-cols-3 text-center">
           <div>
-            <p className="text-2xl font-bold text-cyan-300 tnum">
+            <p className="text-2xl font-bold text-coral tnum">
               {prob.xg_local.toFixed(2)}
             </p>
             <p className="mt-1 text-[11px] text-mute">Local</p>
@@ -231,7 +227,7 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
             <p className="mt-1 text-[11px] text-mute">Total</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-indigo-300 tnum">
+            <p className="text-2xl font-bold text-coral-soft tnum">
               {prob.xg_visitante.toFixed(2)}
             </p>
             <p className="mt-1 text-[11px] text-mute">Visitante</p>
@@ -239,7 +235,6 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
         </div>
       </section>
 
-      {/* Mercados */}
       <section className="card animate-fade-up p-5" style={{ animationDelay: "260ms" }}>
         <p className="label mb-4 flex items-center gap-1.5">
           <TrendingUp size={13} aria-hidden /> Mercados clave
@@ -254,17 +249,16 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
             <div key={l as string}>
               <div className="mb-1.5 flex justify-between text-sm">
                 <span className="text-slate-300">{l}</span>
-                <span className="font-bold text-cyan-300 tnum">
+                <span className="font-bold text-coral tnum">
                   {(v as number).toFixed(1)}%
                 </span>
               </div>
-              <Bar value={v as number} color="#38bdf8" height={6} delay={i * 100} />
+              <Bar value={v as number} color="#f95c4b" height={6} delay={i * 100} />
             </div>
           ))}
         </div>
       </section>
 
-      {/* Forma y H2H */}
       <section
         className="card animate-fade-up space-y-4 p-5"
         style={{ animationDelay: "300ms" }}
@@ -287,25 +281,24 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
                 </span>
               </div>
               <div className="mt-1.5">
-                <Bar value={s.factor_forma * 100} color="#22d3ee" height={5} />
+                <Bar value={s.factor_forma * 100} color="#f95c4b" height={5} />
               </div>
             </div>
           </div>
         ))}
         {h2h && (
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-ink-900/60 p-3.5">
-            <Swords size={18} className="text-indigo-300" strokeWidth={1.7} aria-hidden />
+            <Swords size={18} className="text-coral-soft" strokeWidth={1.7} aria-hidden />
             <p className="text-xs text-slate-300">
-              H2H: <b className="text-cyan-300">{h2h.wins_a}V</b> ·{" "}
+              H2H: <b className="text-coral">{h2h.wins_a}V</b> ·{" "}
               <b>{h2h.draws}E</b> ·{" "}
-              <b className="text-indigo-300">{h2h.wins_b}V</b>
+              <b className="text-coral-soft">{h2h.wins_b}V</b>
               <span className="text-mute"> ({h2h.partidos} duelos)</span>
             </p>
           </div>
         )}
       </section>
 
-      {/* CTA */}
       <div className="safe-b fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-xl px-5">
         <button
           onClick={() => setSheet(true)}
@@ -330,7 +323,6 @@ export default function PartidoView({ id, liga }: { id: string; liga: string }) 
   );
 }
 
-/* ------------------------------------------------------------------ Sheet */
 function BetSheet({
   a,
   liga,
@@ -351,13 +343,11 @@ function BetSheet({
   const [closing, setClosing] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
-  // Cerrar con animación
   const close = useCallback(() => {
     setClosing(true);
     setTimeout(onClose, 200);
   }, [onClose]);
 
-  // Escape para cerrar + bloqueo de scroll del body
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -371,7 +361,6 @@ function BetSheet({
     };
   }, [close]);
 
-  // Focus trap simple
   useEffect(() => {
     const el = panelRef.current;
     if (!el) return;
@@ -444,11 +433,7 @@ function BetSheet({
         <div className="mb-5 flex items-start justify-between">
           <div>
             <p className="label">
-              {ok
-                ? "Listo"
-                : cfg
-                  ? "Elige tu selección"
-                  : "¿En qué mercado apostaste?"}
+              {ok ? "Listo" : cfg ? "Elige tu selección" : "¿En qué mercado apostaste?"}
             </p>
             <p className="mt-1 text-sm font-semibold">
               {a.info.home} vs {a.info.away}
@@ -479,12 +464,12 @@ function BetSheet({
           </div>
         ) : ok ? (
           <div className="animate-pop py-4 text-center" role="status" aria-live="polite">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-cyan-300/10 text-cyan-300 ring-1 ring-cyan-300/30">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-coral/10 text-coral ring-1 ring-coral/30">
               <Check size={30} aria-hidden />
             </span>
             <p className="mt-4 text-lg font-bold">Apuesta registrada</p>
             <p className="mt-1 text-sm text-mute tnum">
-              #{ok.id} · Cuota <b className="text-cyan-300">{ok.cuota.toFixed(2)}</b>
+              #{ok.id} · Cuota <b className="text-coral">{ok.cuota.toFixed(2)}</b>
             </p>
             <p className="mt-2 text-xs text-mute">
               La verificaré automáticamente cuando termine el partido.
@@ -534,7 +519,7 @@ function BetSheet({
                         Probabilidad {p.toFixed(1)}%
                       </p>
                     </div>
-                    <span className="flex items-center gap-2 rounded-xl bg-cyan-300/10 px-3 py-1.5 text-sm font-bold text-cyan-300 tnum">
+                    <span className="flex items-center gap-2 rounded-xl bg-coral/10 px-3 py-1.5 text-sm font-bold text-coral tnum">
                       {busy ? <Spinner size={12} /> : `@${probACuota(p).toFixed(2)}`}
                     </span>
                   </button>
