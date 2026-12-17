@@ -6,18 +6,25 @@ import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
   applicationName: "MaxStats",
-  title: { default: "MaxStats — Analista de fútbol con IA", template: "%s · MaxStats" },
+  title: {
+    default: "MaxStats — Analista de fútbol con IA",
+    template: "%s · MaxStats",
+  },
   description:
     "Probabilidades de fútbol con modelo Dixon-Coles e IA. Analiza partidos, registra tus apuestas y sigue los resultados.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "MaxStats", statusBarStyle: "black-translucent" },
+  appleWebApp: {
+    capable: true,
+    title: "MaxStats",
+    statusBarStyle: "black-translucent",
+  },
   formatDetection: { telephone: false },
   icons: {
     icon: [
-      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/favicon-32-v2.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192-v2.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/icons/apple-touch-icon-v2.png", sizes: "180x180" }],
   },
 };
 
