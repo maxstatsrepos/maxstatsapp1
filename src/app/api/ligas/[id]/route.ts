@@ -9,12 +9,14 @@ export async function GET(
   ctx: { params: Promise<{ id: string }> },
 ) {
   const { id } = await ctx.params;
-  if (!getCompeticion(id)) {
+  const comp = getCompeticion(id);
+  if (!comp) {
     return Response.json(
       { error: "Competición desconocida" },
       { status: 404 },
     );
   }
+
   try {
     const { partidos, origen } = await getPartidos(id, 12);
     return Response.json(
@@ -30,9 +32,24 @@ export async function GET(
           awayCrest: m.awayTeam.crest ?? null,
         })),
       },
-      { headers: { "Cache-Control": "private, max-age=30" } },
+      { headers: { "Cache-Control": "private, max-age=60" } },
     );
   } catch (e) {
+    const msg = (e as Error).message || "";
+
+    if (msg.includes("404") || msg.includes("No encontrado")) {
+      return Response.json(
+        { error: "Esta competición no está disponible en la API." },
+        { status: 404 },
+      );
+    }
+    if (msg.includes("plan") || msg.includes("no disponible")) {
+      return Response.json(
+        { error: "Esta competición no está disponible en el plan gratuito." },
+        { status: 403 },
+      );
+    }
+
     console.error("GET /api/ligas failed", e);
     return Response.json({ error: "Error interno" }, { status: 502 });
   }
