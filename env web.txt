@@ -1,0 +1,7 @@
+FOOTBALL_DATA_KEY="328990e1aeca4eceadf55748d3c48320"
+DATABASE_URL="postgresql://neondb_owner:npg_6NrYW8dEQoUb@ep-bitter-hill-aqb94z60-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+GEMINI_KEY="AQ.Ab8RN6Ir-9fygedg7lGDT3cJfzQgr5IyLyWFGArdafL3Bhr8qA"
+TARJETA="9205-0699-9341-9547"
+NUM_VERIFICACION="56618386"
+DONACION_SUGERIDA="25"
+SESSION_SECRET="llmalexman"
