@@ -9,14 +9,16 @@ export default function Ligas() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight">Competiciones</h1>
-      <p className="mt-1 text-sm text-mute">Elige un torneo para ver los próximos partidos.</p>
+      <p className="mt-1 text-sm text-mute">
+        Elige un torneo para ver los próximos partidos.
+      </p>
       <div className="mt-6 grid grid-cols-2 gap-3">
         {COMPETICIONES.map((c, i) => (
           <Link
             key={c.id}
             href={`/ligas/${c.id}`}
             className="card card-hover animate-fade-up group relative flex flex-col gap-4 p-4"
-            style={{ animationDelay: `${i * 35}ms` }}
+            style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
           >
             <Crest src={emblemaUrl(c.code)} name={c.nombre} size={52} />
             <div>
@@ -25,7 +27,8 @@ export default function Ligas() {
             </div>
             <ChevronRight
               size={16}
-              className="absolute right-4 top-4 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-300"
+              className="absolute right-4 top-4 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-coral"
+              aria-hidden
             />
           </Link>
         ))}
