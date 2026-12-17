@@ -42,6 +42,22 @@ export default function LigaDetalle() {
     load();
   }, [load]);
 
+  if (!comp) {
+    return (
+      <div>
+        <Link
+          href="/ligas"
+          className="mb-4 inline-flex items-center gap-1 text-sm text-mute"
+        >
+          <ChevronLeft size={16} aria-hidden /> Ligas
+        </Link>
+        <div className="card p-6 text-center text-sm text-mute">
+          Esa competición no existe o no está disponible.
+        </div>
+      </div>
+    );
+  }
+
   const grupos: Record<string, P[]> = {};
   data?.partidos.forEach((p) => {
     (grupos[diaLargo(p.utcDate)] ??= []).push(p);
@@ -56,12 +72,12 @@ export default function LigaDetalle() {
         <ChevronLeft size={16} aria-hidden /> Ligas
       </Link>
       <div className="flex items-center gap-4">
-        {comp && <Crest src={emblemaUrl(comp.code)} name={comp.nombre} size={58} />}
+        <Crest src={emblemaUrl(comp.code)} name={comp.nombre} size={58} />
         <div>
           <h1 className="text-2xl font-bold leading-tight tracking-tight">
-            {comp?.nombre ?? "Competición"}
+            {comp.nombre}
           </h1>
-          <p className="text-sm text-mute">{comp?.pais ?? ""}</p>
+          <p className="text-sm text-mute">{comp.pais}</p>
         </div>
       </div>
 
