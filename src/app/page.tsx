@@ -33,7 +33,6 @@ export default function Home() {
   const [hideInstall, setHideInstall] = useState(true);
 
   useEffect(() => {
-    // Dismiss con fecha: 7 días
     const until = Number(localStorage.getItem(DISMISS_KEY) || 0);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHideInstall(Date.now() < until);
@@ -51,7 +50,7 @@ export default function Home() {
     <div className="space-y-7">
       {canInstall && !installed && !hideInstall && (
         <div className="card animate-pop flex items-center gap-3 p-3.5">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300/10 text-cyan-300">
+          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-coral/10 text-coral">
             <Download size={19} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -73,19 +72,18 @@ export default function Home() {
         </div>
       )}
 
-      {/* Hero */}
       <section className="card animate-fade-up relative overflow-hidden p-6">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-coral/10 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl"
+          className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-coral/5 blur-3xl"
         />
         <div className="relative flex items-center gap-5">
           <div className="min-w-0 flex-1">
-            <p className="label flex items-center gap-1.5 text-cyan-300">
+            <p className="label flex items-center gap-1.5 text-coral">
               <Sparkles size={13} aria-hidden /> Tu analista de confianza
             </p>
             <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight">
@@ -98,9 +96,7 @@ export default function Home() {
               ) : (
                 <>
                   Fútbol con{" "}
-                  <span className="bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent">
-                    datos
-                  </span>
+                  <span className="text-coral-gradient">datos</span>
                   , no con corazonadas.
                 </>
               )}
@@ -127,7 +123,7 @@ export default function Home() {
             <Link href="/apuestas" className="btn btn-ghost">
               <Ticket size={17} aria-hidden />
               {resumen.pendientes > 0 && (
-                <span className="text-cyan-300 tnum">{resumen.pendientes}</span>
+                <span className="text-coral tnum">{resumen.pendientes}</span>
               )}
             </Link>
           ) : (
@@ -138,13 +134,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Competiciones */}
       <section>
         <SectionTitle
           right={
             <Link
               href="/ligas"
-              className="flex items-center text-xs font-semibold text-cyan-300"
+              className="flex items-center text-xs font-semibold text-coral"
             >
               Ver todas <ChevronRight size={14} aria-hidden />
             </Link>
@@ -169,7 +164,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Cómo funciona */}
       <section>
         <SectionTitle>Cómo funciona</SectionTitle>
         <div className="grid grid-cols-2 gap-3">
@@ -181,7 +175,7 @@ export default function Home() {
                 className="card animate-fade-up p-4"
                 style={{ animationDelay: `${i * 70}ms` }}
               >
-                <Icon size={22} strokeWidth={1.6} className="text-cyan-300" aria-hidden />
+                <Icon size={22} strokeWidth={1.6} className="text-coral" aria-hidden />
                 <p className="mt-3 text-sm font-semibold">{p.t}</p>
                 <p className="mt-1 text-xs leading-snug text-mute">{p.d}</p>
               </div>
