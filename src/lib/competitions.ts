@@ -1,4 +1,3 @@
-// Seguro para cliente y servidor.
 export interface Competicion {
   id: string;
   code: string;
@@ -18,7 +17,7 @@ export const COMPETICIONES: Competicion[] = [
   { id: "2013", code: "BSA", nombre: "Série A", pais: "Brasil" },
   { id: "2001", code: "CL", nombre: "Champions League", pais: "Europa" },
   { id: "2146", code: "EL", nombre: "Europa League", pais: "Europa" },
-  { id: "2133", code: "ECL", nombre: "Conference League", pais: "Europa" },
+  { id: "2154", code: "UCL", nombre: "Conference League", pais: "Europa" },
   { id: "2018", code: "EC", nombre: "Eurocopa", pais: "Europa" },
   { id: "2152", code: "CLI", nombre: "Copa Libertadores", pais: "Sudamérica" },
   { id: "2000", code: "WC", nombre: "Copa del Mundo", pais: "Mundial" },
@@ -32,10 +31,12 @@ export function emblemaUrl(code: string) {
   return `https://crests.football-data.org/${code}.png`;
 }
 
-/** Quita emojis/banderas de nombres guardados por el bot (ej. "🇪🇸 La Liga"). */
 export function limpiarNombre(n: string | null | undefined) {
   if (!n) return "";
   return n
-    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{E0000}-\u{E007F}]/gu, "")
+    .replace(
+      /[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{E0000}-\u{E007F}]/gu,
+      "",
+    )
     .trim();
 }
