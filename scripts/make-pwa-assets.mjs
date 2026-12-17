@@ -43,13 +43,13 @@ const iconMask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 const out = async (svg, file, size) =>
   sharp(Buffer.from(svg)).resize(size, size).png().toFile(`public/icons/${file}`);
 
-await out(iconAny, "icon-192.png", 192);
-await out(iconAny, "icon-512.png", 512);
-await out(iconMask, "maskable-192.png", 192);
-await out(iconMask, "maskable-512.png", 512);
-await out(iconMask, "apple-touch-icon.png", 180);
-await out(iconAny, "favicon-32.png", 32);
-writeFileSync("public/icons/icon.svg", iconAny);
+await out(iconAny, "icon-192-v2.png", 192);
+await out(iconAny, "icon-512-v2.png", 512);
+await out(iconMask, "maskable-192-v2.png", 192);
+await out(iconMask, "maskable-512-v2.png", 512);
+await out(iconMask, "apple-touch-icon-v2.png", 180);
+await out(iconAny, "favicon-32-v2.png", 32);
+writeFileSync("public/icons/icon-v2.svg", iconAny);
 
 const F = 'font-family="Helvetica, Arial, sans-serif"';
 const bar = (x, y, w, pct, col) => `
@@ -115,9 +115,9 @@ function screen(W, H, wide) {
 
 await sharp(Buffer.from(screen(540, 960, false)))
   .png()
-  .toFile("public/screenshots/narrow.png");
+  .toFile("public/screenshots/narrow-v2.png");
 await sharp(Buffer.from(screen(1280, 720, true)))
   .png()
-  .toFile("public/screenshots/wide.png");
+  .toFile("public/screenshots/wide-v2.png");
 
-console.log("assets ok");
+console.log("assets v2 ok");
