@@ -19,21 +19,41 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["sports", "utilities", "entertainment"],
     prefer_related_applications: false,
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
-      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "/icons/icon-192-v2.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512-v2.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/maskable-192-v2.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/maskable-512-v2.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
     screenshots: [
       {
-        src: "/screenshots/narrow.png",
+        src: "/screenshots/narrow-v2.png",
         sizes: "540x960",
         type: "image/png",
         form_factor: "narrow",
         label: "Análisis de partido con probabilidades 1X2 y xG",
       },
       {
-        src: "/screenshots/wide.png",
+        src: "/screenshots/wide-v2.png",
         sizes: "1280x720",
         type: "image/png",
         form_factor: "wide",
@@ -45,13 +65,25 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Analizar partido",
         short_name: "Ligas",
         url: "/ligas?source=shortcut",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+        icons: [
+          {
+            src: "/icons/icon-192-v2.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+        ],
       },
       {
         name: "Mis apuestas",
         short_name: "Apuestas",
         url: "/apuestas?source=shortcut",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+        icons: [
+          {
+            src: "/icons/icon-192-v2.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+        ],
       },
     ],
   };
