@@ -1,9 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { predicciones } from "@/db/schema";
-import { AnalisisError, getAnalisis } from "@/lib/analysis";
-import { getCompeticion, limpiarNombre } from "@/lib/competitions";
-import { getMatchesByIds } from "@/lib/football";
+import { getMatchesByDate, type RapidMatch } from "@/lib/rapid-matches";
 import {
   MERCADOS,
   etiquetaSeleccion,
@@ -11,11 +9,36 @@ import {
   probDeSeleccion,
   verificarSeleccion,
 } from "@/lib/markets";
+import { getRapidAnalisis, RapidAnalisisError } from "@/lib/rapid-analysis";
 import { ready } from "@/lib/ready";
 import { getSessionId } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
+
+/** Agrupa partidos por fecha para verificar pendientes. */
+async function findMatchesByIds(ids: number[]): Promise<Map<number, RapidMatch>> {
+  const out = new Map<number, RapidMatch>();
+  if (!ids.length) return out;
+
+  // Estrategia: pedir por fecha de hoy y ayer (los pendientes suelen ser recientes)
+  const dates = new Set<string>();
+  dates.add(new Date().toISOString().slice(0, 10));
+  dates.add(new Date(Date.now() - 86400000).toISOString().slice(0, 10));
+  dates.add(new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10));
+
+  for (const d of dates) {
+    try {
+      const ms = await getMatchesByDate(d);
+      for (const m of ms) {
+        if (ids.includes(m.id)) out.set(m.id, m);
+      }
+    } catch {
+      /* ignora esa fecha */
+    }
+  }
+  return out;
+}
 
 export async function GET() {
   const uid = await getSessionId();
@@ -31,34 +54,20 @@ export async function GET() {
       .orderBy(desc(predicciones.id))
       .limit(60);
 
-    // Estado en vivo de las pendientes (una sola llamada a la API) + verificación automática
     const pend = rows.filter((r) => r.estado === "pendiente" && r.matchId);
     const ids = [...new Set(pend.map((r) => r.matchId as number))].slice(0, 30);
-    const matches = await getMatchesByIds(ids);
-    const byId = new Map(matches.map((m) => [m.id, m]));
+    const byId = await findMatchesByIds(ids);
 
     const items = [];
     for (const r of rows) {
       let estado = r.estado ?? "pendiente";
       let resultado = r.resultadoReal;
-      let live: {
-        status: string;
-        fh: number | null;
-        fa: number | null;
-        utcDate: string;
-      } | null = null;
       const m = r.matchId ? byId.get(r.matchId) : undefined;
-      if (estado === "pendiente" && m) {
-        const fh = m.score?.fullTime?.home ?? null;
-        const fa = m.score?.fullTime?.away ?? null;
-        live = { status: m.status, fh, fa, utcDate: m.utcDate };
-        if (
-          m.status === "FINISHED" &&
-          fh != null &&
-          fa != null &&
-          r.mercado &&
-          r.seleccion
-        ) {
+
+      if (estado === "pendiente" && m && m.statusId === 4 && r.mercado && r.seleccion) {
+        const fh = m.home.score;
+        const fa = m.away.score;
+        if (fh >= 0 && fa >= 0) {
           const ok = verificarSeleccion(r.mercado, r.seleccion, fh, fa);
           if (ok !== null) {
             estado = ok ? "acierto" : "fallo";
@@ -79,14 +88,12 @@ export async function GET() {
                   ),
                 );
             } catch (e) {
-              // Si el update falla, no rompemos la respuesta: el estado se
-              // recalculará en el siguiente poll.
               console.error("verificar update failed", e);
             }
           }
         }
       }
-      const comp = getCompeticion(r.liga);
+
       items.push({
         id: r.id,
         matchId: r.matchId,
@@ -94,7 +101,7 @@ export async function GET() {
         visitante: r.visitante,
         fecha: r.fecha,
         liga: r.liga,
-        ligaNombre: comp?.nombre ?? limpiarNombre(r.ligaNombre),
+        ligaNombre: r.ligaNombre,
         mercado: r.mercado,
         mercadoCorto: MERCADOS[r.mercado ?? ""]?.corto ?? r.mercado,
         seleccion: r.seleccion,
@@ -103,7 +110,7 @@ export async function GET() {
         prob: r.probSeleccion,
         estado,
         resultado,
-        live: estado === "pendiente" ? live : null,
+        live: null,
       });
     }
     return Response.json({ items });
@@ -129,18 +136,14 @@ export async function POST(req: Request) {
     const mercado = String(b.mercado ?? "");
     const seleccion = String(b.seleccion ?? "");
 
-    if (
-      !Number.isInteger(matchId) ||
-      !getCompeticion(liga) ||
-      !MERCADOS[mercado]
-    ) {
+    if (!Number.isInteger(matchId) || !MERCADOS[mercado]) {
       return Response.json({ error: "Datos inválidos" }, { status: 400 });
     }
     if (!MERCADOS[mercado].opciones.some((o) => o.key === seleccion)) {
       return Response.json({ error: "Selección inválida" }, { status: 400 });
     }
 
-    const a = await getAnalisis(matchId, liga);
+    const a = await getRapidAnalisis(matchId);
     if (new Date(a.info.utcDate).getTime() <= Date.now()) {
       return Response.json({ error: "El partido ya comenzó" }, { status: 409 });
     }
@@ -167,21 +170,14 @@ export async function POST(req: Request) {
     const p = probDeSeleccion(mercado, seleccion, a.prob);
     const cuota = probACuota(p);
 
-    // username del usuario: primero en usuarios, si no en predicciones previas
-    const me = await db
-      .select({ u: predicciones.username })
-      .from(predicciones)
-      .where(eq(predicciones.userId, uid))
-      .limit(1);
-
     const ins = await db
       .insert(predicciones)
       .values({
         userId: uid,
-        username: me[0]?.u ?? null,
+        username: null,
         matchId,
         liga,
-        ligaNombre: a.info.ligaNombre,
+        ligaNombre: a.info.leagueName,
         local: a.info.home,
         visitante: a.info.away,
         fecha: a.info.fecha,
@@ -206,7 +202,6 @@ export async function POST(req: Request) {
 
     return Response.json({ ok: true, id: ins[0].id, cuota, prob: p });
   } catch (e) {
-    // Violación de índice único parcial → duplicado
     const code = (e as { code?: string }).code;
     if (code === "23505") {
       return Response.json(
@@ -214,7 +209,7 @@ export async function POST(req: Request) {
         { status: 409 },
       );
     }
-    if (e instanceof AnalisisError) {
+    if (e instanceof RapidAnalisisError) {
       return Response.json({ error: e.message }, { status: e.status });
     }
     console.error("POST /api/apuestas failed", e);
