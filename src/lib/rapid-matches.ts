@@ -1,9 +1,11 @@
 import { rapidGet } from "./rapidfootball";
+import { getTeamLogo } from "./rapid-teams";
 
 export interface RapidMatchTeam {
   id: number;
   name: string;
   score: number;
+  logo?: string | null;
 }
 
 export interface RapidMatch {
@@ -24,10 +26,8 @@ interface DateRes {
 
 interface ByLeagueRes {
   matches?: RapidMatch[];
-  // según endpoint puede venir como matches / fixtures / data
 }
 
-/** Partidos por fecha (YYYY-MM-DD). */
 export async function getMatchesByDate(date: string): Promise<RapidMatch[]> {
   const res = await rapidGet<DateRes>(
     "football-get-matches-by-date",
@@ -37,7 +37,6 @@ export async function getMatchesByDate(date: string): Promise<RapidMatch[]> {
   return res?.matches ?? [];
 }
 
-/** Partidos de una liga (si el endpoint responde con season correcto). */
 export async function getMatchesByLeague(
   leagueId: number,
   season?: string,
@@ -52,7 +51,6 @@ export async function getMatchesByLeague(
   return res?.matches ?? [];
 }
 
-/** Partidos por fecha y liga. */
 export async function getMatchesByDateAndLeague(
   date: string,
   leagueId: number,
@@ -65,26 +63,40 @@ export async function getMatchesByDateAndLeague(
   return res?.matches ?? [];
 }
 
-/** Partidos en vivo. */
 export async function getLiveMatches(): Promise<RapidMatch[]> {
   const res = await rapidGet<DateRes>("football-current-live", {}, 30);
   return res?.matches ?? [];
 }
 
-/** Mapea estado RapidAPI → estado legible. */
-export function matchStatusLabel(m: RapidMatch): string {
-  if (m.statusId === 2) return "Programado";
-  if (m.statusId === 3) return m.status || "En juego";
-  if (m.statusId === 4) return m.status || "Terminado";
-  return m.status || "—";
-}
-
-/** ¿El partido ya terminó? */
 export function isFinished(m: RapidMatch): boolean {
   return m.statusId === 4;
 }
 
-/** ¿Está en juego? */
 export function isLive(m: RapidMatch): boolean {
   return m.statusId === 3;
+}
+
+export function isScheduled(m: RapidMatch): boolean {
+  return m.statusId === 2;
+}
+
+/** Añade logos a cada equipo (cacheado). */
+export async function withTeamLogos(matches: RapidMatch[]): Promise<RapidMatch[]> {
+  const ids = new Set<number>();
+  for (const m of matches) {
+    ids.add(m.home.id);
+    ids.add(m.away.id);
+  }
+  const logoMap = new Map<number, string | null>();
+  await Promise.all(
+    Array.from(ids).map(async (id) => {
+      const logo = await getTeamLogo(id);
+      logoMap.set(id, logo);
+    }),
+  );
+  return matches.map((m) => ({
+    ...m,
+    home: { ...m.home, logo: logoMap.get(m.home.id) ?? null },
+    away: { ...m.away, logo: logoMap.get(m.away.id) ?? null },
+  }));
 }
