@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Globe } from "lucide-react";
 import Crest from "@/components/Crest";
 import SearchInput from "@/components/SearchInput";
 import { matches } from "@/lib/normalize";
@@ -42,7 +42,15 @@ export default function Ligas() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight">Competiciones</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold tracking-tight">Competiciones</h1>
+        <Link
+          href="/paises"
+          className="flex items-center gap-1 text-xs font-semibold text-coral"
+        >
+          <Globe size={14} aria-hidden /> Países
+        </Link>
+      </div>
       <p className="mt-1 text-sm text-mute">
         Elige un torneo para ver los próximos partidos.
       </p>
