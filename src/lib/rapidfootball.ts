@@ -4,9 +4,14 @@ const HOST =
   process.env.RAPIDAPI_HOST || "free-api-live-football-data.p.rapidapi.com";
 const BASE = `https://${HOST}`;
 
+interface RapidEnvelope<T> {
+  status?: string;
+  response?: T;
+}
+
 /**
  * Cliente genérico para la API de RapidAPI (free-api-live-football-data).
- * Cachea en la tabla `cache` usando la misma que football-data.
+ * Desenvuelve { status, response } y cachea en la tabla `cache`.
  */
 export async function rapidGet<T>(
   endpoint: string,
@@ -22,8 +27,10 @@ export async function rapidGet<T>(
     .join("&");
   const cacheKey = `rapid:${endpoint}?${qs}`;
 
-  const cached = await cacheGet<T>(cacheKey, ttl);
-  if (cached) return cached;
+  const cached = await cacheGet<RapidEnvelope<T>>(cacheKey, ttl);
+  if (cached) {
+    return (cached.response ?? (cached as unknown as T));
+  }
 
   const url = `${BASE}/${endpoint.replace(/^\//, "")}${qs ? `?${qs}` : ""}`;
   const r = await fetch(url, {
@@ -40,7 +47,7 @@ export async function rapidGet<T>(
     throw new Error(`RapidFootball ${r.status}: ${txt.slice(0, 200)}`);
   }
 
-  const data = (await r.json()) as T;
+  const data = (await r.json()) as RapidEnvelope<T>;
   await cacheSet(cacheKey, data);
-  return data;
+  return (data.response ?? (data as unknown as T));
 }
