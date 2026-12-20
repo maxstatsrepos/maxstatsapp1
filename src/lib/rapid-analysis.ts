@@ -1,8 +1,6 @@
 import { cacheGet, cacheSet } from "./football";
 import { simular, type H2H, type Probs, type TeamStats } from "./model";
-import { getAnalisisIA } from "./ai";
 import { getMatchDetail } from "./rapid-match-detail";
-import { getMatchStats } from "./rapid-match-stats";
 import { getStandingAll, standingToTeamStats } from "./rapid-standings";
 import { getH2H } from "./rapid-h2h";
 
@@ -33,23 +31,6 @@ export class RapidAnalisisError extends Error {
 }
 
 const TTL = 3 * 3600;
-
-function promptIA(a: Omit<RapidAnalisis, "ia" | "generado">) {
-  const { info, prob, homeStats: sl, awayStats: sv, h2h } = a;
-  const h2hTxt = h2h
-    ? `${h2h.wins_a}V-${h2h.draws}E-${h2h.wins_b}V (${h2h.partidos})`
-    : "sin H2H";
-  const f = (s: TeamStats) =>
-    `forma ${(s.factor_forma * 100).toFixed(0)}%, pos ${s.posicion ?? "-"}, GF ${s.goles_favor.toFixed(1)}, GC ${s.goles_contra.toFixed(1)}`;
-  return `Eres Max, analista de fútbol. Explica este análisis SIN inventar cifras. Máx 60 palabras, español, sin markdown.
-${info.home} vs ${info.away}
-1X2: ${prob["1"].toFixed(0)}/${prob.X.toFixed(0)}/${prob["2"].toFixed(0)} · xG ${prob.xg_local.toFixed(1)}-${prob.xg_visitante.toFixed(1)}
-O1.5 ${prob.over_15.toFixed(0)}% · O2.5 ${prob.over_25.toFixed(0)}% · O3.5 ${prob.over_35.toFixed(0)}% · BTTS ${prob.ambos_marcan.toFixed(0)}%
-${info.home}: ${f(sl)}
-${info.away}: ${f(sv)}
-H2H: ${h2hTxt}
-2 frases: mercado más respaldado y aviso si hay contradicción ("Ojo:").`;
-}
 
 export async function getRapidAnalisis(
   matchId: number,
@@ -90,7 +71,8 @@ export async function getRapidAnalisis(
   }
 
   const prob = simular(sl, sv, h2h);
-  const base: Omit<RapidAnalisis, "ia" | "generado"> = {
+
+  const res: RapidAnalisis = {
     info: {
       matchId,
       leagueId: detail.leagueId,
@@ -106,11 +88,10 @@ export async function getRapidAnalisis(
     homeStats: sl,
     awayStats: sv,
     h2h,
+    ia: null,
+    generado: Date.now(),
   };
 
-  const ia = await getAnalisisIA(matchId, promptIA(base));
-
-  const res: RapidAnalisis = { ...base, ia, generado: Date.now() };
   await cacheSet(key, res);
   return res;
 }
