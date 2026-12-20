@@ -18,12 +18,12 @@ interface RapidMatch {
   status: string;
 }
 
-function fechaHoy() {
+function hoy() {
   return new Date().toISOString().slice(0, 10);
 }
 
 export default function Partidos() {
-  const [date, setDate] = useState(fechaHoy());
+  const [date, setDate] = useState(hoy());
   const [list, setList] = useState<RapidMatch[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -76,7 +76,7 @@ export default function Partidos() {
         {filtrados?.map((m) => (
           <Link
             key={m.id}
-            href={`/partido/${m.id}?liga=${m.leagueId}`}
+            href={`/partido/${m.id}`}
             className="card card-hover flex items-center gap-3 p-3.5"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -105,7 +105,7 @@ export default function Partidos() {
             </div>
             <div className="text-right">
               <p className="text-xs font-bold text-coral">{m.status}</p>
-              <p className="text-[10px] uppercase tracking-widest text-mute flex items-center gap-1 justify-end">
+              <p className="flex items-center justify-end gap-1 text-[10px] uppercase tracking-widest text-mute">
                 <Clock size={10} aria-hidden />
                 {new Date(m.time).toLocaleTimeString("es", {
                   hour: "2-digit",
