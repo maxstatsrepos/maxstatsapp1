@@ -1,7 +1,7 @@
 import {
   getMatchesByDate,
-  getMatchesByLeague,
-  getMatchesByDateAndLeague,
+  getMatchesByDateAndLeagueId,
+  getLeagueMatches,
   isScheduled,
   withTeamLogos,
   type RapidMatch,
@@ -13,17 +13,20 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const date = sp.get("date");
   const leagueId = Number(sp.get("leagueId") ?? "");
-  const season = sp.get("season") ?? undefined;
+  const days = Number(sp.get("days") ?? "7");
 
   try {
     let matches: RapidMatch[] = [];
 
     if (date && Number.isInteger(leagueId)) {
-      matches = await getMatchesByDateAndLeague(date, leagueId);
+      matches = await getMatchesByDateAndLeagueId(date, leagueId);
     } else if (date) {
       matches = await getMatchesByDate(date);
     } else if (Number.isInteger(leagueId)) {
-      matches = await getMatchesByLeague(leagueId, season);
+      matches = await getLeagueMatches(
+        leagueId,
+        Number.isInteger(days) && days > 0 ? days : 7,
+      );
     } else {
       return Response.json(
         { error: "Falta date o leagueId" },
@@ -31,10 +34,10 @@ export async function GET(req: Request) {
       );
     }
 
-    // Solo partidos que no han comenzado
+    // Solo partidos no comenzados
     matches = matches.filter(isScheduled);
 
-    // Logos de equipos (si falla, se usan sin logo)
+    // Logos (si falla, se usan sin logo)
     matches = await withTeamLogos(matches).catch(() => matches);
 
     return Response.json(
