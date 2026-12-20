@@ -15,8 +15,11 @@ interface Detail {
   leagueName: string;
   homeTeam: { id: number; name: string };
   awayTeam: { id: number; name: string };
+  homeLogo?: string | null;
+  awayLogo?: string | null;
   matchTimeUTC: string;
   finished: boolean;
+  started?: boolean;
 }
 
 interface StatPair {
@@ -89,14 +92,17 @@ export default function Partido() {
 
   return (
     <div className="space-y-4">
-      <Link href={`/ligas/${detail.leagueId}`} className="mb-4 inline-flex items-center gap-1 text-sm text-mute">
+      <Link
+        href={`/ligas/${detail.leagueId}`}
+        className="mb-4 inline-flex items-center gap-1 text-sm text-mute"
+      >
         <ChevronLeft size={16} aria-hidden /> {detail.leagueName}
       </Link>
 
       <section className="card animate-fade-up p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex w-[40%] flex-col items-center gap-2.5 text-center">
-            <Crest name={detail.homeTeam.name} size={64} />
+            <Crest src={detail.homeLogo} name={detail.homeTeam.name} size={64} />
             <p className="text-[13px] font-semibold leading-tight">
               {detail.homeTeam.name}
             </p>
@@ -105,7 +111,7 @@ export default function Partido() {
             <span className="text-xs font-bold text-mute">VS</span>
           </div>
           <div className="flex w-[40%] flex-col items-center gap-2.5 text-center">
-            <Crest name={detail.awayTeam.name} size={64} />
+            <Crest src={detail.awayLogo} name={detail.awayTeam.name} size={64} />
             <p className="text-[13px] font-semibold leading-tight">
               {detail.awayTeam.name}
             </p>
@@ -166,6 +172,13 @@ export default function Partido() {
           <p className="mt-3 text-[14.5px] leading-relaxed text-slate-200">
             {analysis.ia}
           </p>
+        </section>
+      )}
+
+      {!p && (
+        <section className="card p-5 text-center text-sm text-mute">
+          Sin análisis disponible para este partido (puede que haya comenzado o
+          no haya standings).
         </section>
       )}
 
