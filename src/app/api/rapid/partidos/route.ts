@@ -4,6 +4,7 @@ import {
   getMatchesByDateAndLeague,
   isScheduled,
   withTeamLogos,
+  type RapidMatch,
 } from "@/lib/rapid-matches";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,8 @@ export async function GET(req: Request) {
   const season = sp.get("season") ?? undefined;
 
   try {
-    let matches = [];
+    let matches: RapidMatch[] = [];
+
     if (date && Number.isInteger(leagueId)) {
       matches = await getMatchesByDateAndLeague(date, leagueId);
     } else if (date) {
@@ -32,7 +34,7 @@ export async function GET(req: Request) {
     // Solo partidos que no han comenzado
     matches = matches.filter(isScheduled);
 
-    // Logos de equipos
+    // Logos de equipos (si falla, se usan sin logo)
     matches = await withTeamLogos(matches).catch(() => matches);
 
     return Response.json(
