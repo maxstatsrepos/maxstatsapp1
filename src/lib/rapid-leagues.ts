@@ -2,29 +2,34 @@ import { rapidGet } from "./rapidfootball";
 
 export interface RapidLeague {
   id: number;
-  countryid: number;
+  countryId: number;
   name: string;
-  localizedName: string;
-}
-
-interface PopularResponse {
-  popular: RapidLeague[];
-}
-
-/** Ligas populares (para el home y /ligas). */
-export async function getPopularLeagues(): Promise<RapidLeague[]> {
-  const res = await rapidGet<PopularResponse>("football-popular-leagues", {}, 3600);
-  return res?.popular ?? [];
-}
-
-/** Todas las ligas con país. */
-export async function getAllLeagues(): Promise<RapidLeague[]> {
-  const res = await rapidGet<{ leagues: RapidLeague[] }>(
-    "football-get-all-leagues-with-countries",
-    {},
-    86400,
-  );
-  return res?.leagues ?? [];
+  longName?: string;
+  shortName?: string;
+  nameForURL?: string;
+  hasStandings?: boolean;
+  hasBrackets?: boolean;
+  hasStats?: boolean;
+  hasTransfers?: boolean;
+  hasLiveStandings?: boolean;
+  hasStandingsGroups?: boolean;
+  hasBets?: boolean;
+  totalGames?: number;
+  liveGames?: number;
+  popularityRank?: number;
+  hasActiveGames?: boolean;
+  tableName?: string;
+  currentSeasonNum?: number;
+  currentStageNum?: number;
+  competitorsType?: number;
+  imageVersion?: number;
+  hideOnCatalog?: boolean;
+  hideOnSearch?: boolean;
+  hasCurrentStageStandings?: boolean;
+  hasHistory?: boolean;
+  isActive?: boolean;
+  color?: string;
+  currentPhaseName?: string;
 }
 
 export interface RapidCountry {
@@ -35,9 +40,40 @@ export interface RapidCountry {
   flag?: string;
 }
 
-/** Todos los países de fútbol. */
+interface PopularRes {
+  popular: RapidLeague[];
+}
+
+interface AllLeaguesRes {
+  leagues: RapidLeague[];
+}
+
+interface CountriesRes {
+  countries: RapidCountry[];
+}
+
+/** Ligas populares. */
+export async function getPopularLeagues(): Promise<RapidLeague[]> {
+  const res = await rapidGet<PopularRes>("football-popular-leagues", {}, 3600);
+  return (res?.popular ?? []).map((l) => ({
+    ...l,
+    localizedName: l.name,
+  })) as RapidLeague[];
+}
+
+/** Todas las ligas con país. */
+export async function getAllLeagues(): Promise<RapidLeague[]> {
+  const res = await rapidGet<AllLeaguesRes>(
+    "football-get-all-leagues-with-countries",
+    {},
+    86400,
+  );
+  return res?.leagues ?? [];
+}
+
+/** Todos los países. */
 export async function getAllCountries(): Promise<RapidCountry[]> {
-  const res = await rapidGet<{ countries: RapidCountry[] }>(
+  const res = await rapidGet<CountriesRes>(
     "football-get-all-countries",
     {},
     86400,
@@ -45,7 +81,7 @@ export async function getAllCountries(): Promise<RapidCountry[]> {
   return res?.countries ?? [];
 }
 
-/** Logo de una liga por id (devuelve URL o null). */
+/** Logo de liga por id. */
 export async function getLeagueLogo(id: number): Promise<string | null> {
   try {
     const res = await rapidGet<{ url?: string; logo?: string }>(
@@ -59,16 +95,16 @@ export async function getLeagueLogo(id: number): Promise<string | null> {
   }
 }
 
-/** Logo de un equipo por id. */
-export async function getTeamLogo(id: number): Promise<string | null> {
+/** Temporadas de una liga. */
+export async function getLeagueSeasons(id: number): Promise<number[]> {
   try {
-    const res = await rapidGet<{ url?: string; logo?: string }>(
-      "football-team-logo",
-      { teamId: id },
+    const res = await rapidGet<{ seasons?: { season: number }[] }>(
+      "football-league-all-seasons",
+      { leagueId: id },
       86400,
     );
-    return res?.url ?? res?.logo ?? null;
+    return (res?.seasons ?? []).map((s) => s.season);
   } catch {
-    return null;
+    return [];
   }
 }
