@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleUserRound, House, Ticket, Trophy } from "lucide-react";
+import { CalendarDays, CircleUserRound, House, Ticket } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth } from "./Providers";
 
@@ -11,9 +11,11 @@ const TABS = [
   {
     href: "/partidos",
     label: "Partidos",
-    icon: Trophy,
+    icon: CalendarDays,
     match: (p: string) =>
-      p.startsWith("/partidos") || p.startsWith("/partido"),
+      p.startsWith("/partidos") ||
+      p.startsWith("/partido") ||
+      p.startsWith("/ligas"),
   },
   { href: "/apuestas", label: "Apuestas", icon: Ticket, match: (p: string) => p.startsWith("/apuestas") },
   {
