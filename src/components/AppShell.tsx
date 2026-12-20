@@ -9,11 +9,11 @@ import { useAuth } from "./Providers";
 const TABS = [
   { href: "/", label: "Inicio", icon: House, match: (p: string) => p === "/" },
   {
-    href: "/ligas",
-    label: "Ligas",
+    href: "/partidos",
+    label: "Partidos",
     icon: Trophy,
     match: (p: string) =>
-      p.startsWith("/ligas") || p.startsWith("/partido"),
+      p.startsWith("/partidos") || p.startsWith("/partido"),
   },
   { href: "/apuestas", label: "Apuestas", icon: Ticket, match: (p: string) => p.startsWith("/apuestas") },
   {
