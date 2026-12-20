@@ -35,16 +35,12 @@ export interface StatPair {
   name: string;
   home: string;
   away: string;
-  homePct: number; // 0-100
-  awayPct: number; // 0-100
+  homePct: number;
+  awayPct: number;
   category?: string;
   isMajor?: boolean;
 }
 
-/**
- * Agrupa las stats por nombre y las empareja local/visitante.
- * `homeId` y `awayId` son los ids de los equipos.
- */
 export function pairStats(
   stats: RapidStat[],
   homeId: number,
@@ -65,7 +61,6 @@ export function pairStats(
     if (!home && !away) continue;
     const hp = home?.valuePercentage ?? 0;
     const ap = away?.valuePercentage ?? 0;
-    // Normalizamos a 0-100 entre ambos
     const total = hp + ap;
     const homePct = total > 0 ? (hp / total) * 100 : 50;
     const awayPct = total > 0 ? (ap / total) * 100 : 50;
@@ -81,7 +76,6 @@ export function pairStats(
     });
   }
 
-  // Ordenar: primero las major, luego por order
   out.sort((a, b) => {
     if (a.isMajor !== b.isMajor) return a.isMajor ? -1 : 1;
     return a.name.localeCompare(b.name);
