@@ -12,8 +12,8 @@ interface RapidMatch {
   id: number;
   leagueId: number;
   time: string;
-  home: { id: number; score: number; name: string };
-  away: { id: number; score: number; name: string };
+  home: { id: number; score: number; name: string; logo?: string | null };
+  away: { id: number; score: number; name: string; logo?: string | null };
   statusId: number;
   status: string;
 }
@@ -51,7 +51,7 @@ export default function Partidos() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight">Partidos</h1>
-      <p className="mt-1 text-sm text-mute">Partidos por fecha.</p>
+      <p className="mt-1 text-sm text-mute">Próximos partidos por fecha.</p>
 
       <div className="mt-4 flex items-center gap-2">
         <input
@@ -81,26 +81,16 @@ export default function Partidos() {
           >
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
               <div className="flex items-center gap-3">
-                <Crest name={m.home.name} size={28} />
+                <Crest src={m.home.logo} name={m.home.name} size={28} />
                 <span className="truncate text-sm font-semibold">
                   {m.home.name}
                 </span>
-                {m.statusId !== 2 && m.home.score >= 0 && (
-                  <span className="ml-auto text-sm font-bold text-coral tnum">
-                    {m.home.score}
-                  </span>
-                )}
               </div>
               <div className="flex items-center gap-3">
-                <Crest name={m.away.name} size={28} />
+                <Crest src={m.away.logo} name={m.away.name} size={28} />
                 <span className="truncate text-sm font-semibold">
                   {m.away.name}
                 </span>
-                {m.statusId !== 2 && m.away.score >= 0 && (
-                  <span className="ml-auto text-sm font-bold text-coral tnum">
-                    {m.away.score}
-                  </span>
-                )}
               </div>
             </div>
             <div className="text-right">
@@ -119,7 +109,9 @@ export default function Partidos() {
 
         {filtrados && filtrados.length === 0 && !error && (
           <div className="card p-6 text-center text-sm text-mute">
-            {q ? `Sin partidos para “${q}”.` : "No hay partidos ese día."}
+            {q
+              ? `Sin partidos para “${q}”.`
+              : "No hay partidos próximos ese día."}
           </div>
         )}
       </div>
