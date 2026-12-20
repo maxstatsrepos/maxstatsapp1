@@ -2,6 +2,8 @@ import {
   getMatchesByDate,
   getMatchesByLeague,
   getMatchesByDateAndLeague,
+  isScheduled,
+  withTeamLogos,
 } from "@/lib/rapid-matches";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,12 @@ export async function GET(req: Request) {
         { status: 400 },
       );
     }
+
+    // Solo partidos que no han comenzado
+    matches = matches.filter(isScheduled);
+
+    // Logos de equipos
+    matches = await withTeamLogos(matches).catch(() => matches);
 
     return Response.json(
       { matches },
