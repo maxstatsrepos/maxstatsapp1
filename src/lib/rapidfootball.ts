@@ -6,13 +6,10 @@ const BASE = `https://${HOST}`;
 
 interface RapidEnvelope<T> {
   status?: string;
+  message?: string;
   response?: T;
 }
 
-/**
- * Cliente genérico para RapidAPI (free-api-live-football-data).
- * Desenvuelve { status, response } y cachea en la tabla `cache`.
- */
 export async function rapidGet<T>(
   endpoint: string,
   params: Record<string, string | number> = {},
@@ -48,6 +45,11 @@ export async function rapidGet<T>(
   }
 
   const data = (await r.json()) as RapidEnvelope<T>;
+
+  if (data.status === "failed") {
+    throw new Error(`RapidFootball failed: ${data.message ?? "unknown"}`);
+  }
+
   await cacheSet(cacheKey, data);
   return (data.response ?? (data as unknown as T));
 }
