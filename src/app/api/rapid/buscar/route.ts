@@ -2,19 +2,12 @@ import { rapidGet } from "@/lib/rapidfootball";
 
 export const dynamic = "force-dynamic";
 
-interface SearchResponse {
-  leagues?: unknown[];
-  teams?: unknown[];
-  players?: unknown[];
-  matches?: unknown[];
-}
-
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
   if (!q) return Response.json({ results: [] });
 
   try {
-    const res = await rapidGet<SearchResponse>(
+    const res = await rapidGet<unknown>(
       "football-all-search",
       { query: q },
       300,
