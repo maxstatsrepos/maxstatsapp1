@@ -24,6 +24,7 @@ interface DateRes {
   matches: RapidMatch[];
 }
 
+/** Partidos de un día concreto (YYYY-MM-DD). */
 export async function getMatchesByDate(date: string): Promise<RapidMatch[]> {
   const res = await rapidGet<DateRes>(
     "football-get-matches-by-date",
@@ -42,7 +43,7 @@ export async function getMatchesByDateAndLeagueId(
   return all.filter((m) => m.leagueId === leagueId);
 }
 
-/** Partidos de una liga en un rango de fechas (hoy..+N días). */
+/** Partidos de una liga en un rango de días (hoy..+daysAhead). */
 export async function getLeagueMatches(
   leagueId: number,
   daysAhead = 7,
@@ -59,6 +60,7 @@ export async function getLeagueMatches(
   return all;
 }
 
+/** Partidos en vivo. */
 export async function getLiveMatches(): Promise<RapidMatch[]> {
   const res = await rapidGet<DateRes>("football-current-live", {}, 30);
   return res?.matches ?? [];
@@ -76,7 +78,7 @@ export function isScheduled(m: RapidMatch): boolean {
   return m.statusId === 2;
 }
 
-/** Añade logos a cada equipo (cacheado). */
+/** Añade logos de equipos a cada partido (cacheado). */
 export async function withTeamLogos(matches: RapidMatch[]): Promise<RapidMatch[]> {
   const ids = new Set<number>();
   for (const m of matches) {
