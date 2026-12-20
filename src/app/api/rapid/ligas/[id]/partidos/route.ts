@@ -1,4 +1,4 @@
-import { getMatchesByLeague } from "@/lib/rapid-matches";
+import { getMatchesByLeague, isScheduled, withTeamLogos } from "@/lib/rapid-matches";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,10 @@ export async function GET(
   const season = new URL(req.url).searchParams.get("season") ?? undefined;
 
   try {
-    const matches = await getMatchesByLeague(leagueId, season);
+    let matches = await getMatchesByLeague(leagueId, season);
+    matches = matches.filter(isScheduled);
+    matches = await withTeamLogos(matches).catch(() => matches);
+
     return Response.json(
       { matches },
       { headers: { "Cache-Control": "private, max-age=60" } },
