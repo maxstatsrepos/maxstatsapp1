@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CircleUserRound, House, Ticket } from "lucide-react";
+import { CalendarDays, CircleUserRound, Globe, House, Ticket } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./Providers";
 
@@ -15,8 +15,13 @@ const TABS = [
     match: (p: string) =>
       p.startsWith("/partidos") ||
       p.startsWith("/partido") ||
-      p.startsWith("/ligas") ||
-      p.startsWith("/paises"),
+      p.startsWith("/ligas"),
+  },
+  {
+    href: "/paises",
+    label: "Países",
+    icon: Globe,
+    match: (p: string) => p.startsWith("/paises"),
   },
   {
     href: "/apuestas",
@@ -57,18 +62,6 @@ export function Logo({ size = 36 }: { size?: number }) {
   );
 }
 
-function Avatar({ name }: { name: string | null }) {
-  const initial = name ? Array.from(name)[0]?.toUpperCase() : "U";
-  return (
-    <span
-      aria-hidden
-      className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-coral/25 to-coral-soft/15 text-[11px] font-bold text-coral ring-1 ring-coral/25"
-    >
-      {initial}
-    </span>
-  );
-}
-
 export default function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/";
   const { user } = useAuth();
@@ -105,12 +98,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
             {user ? (
               <Link
                 href="/perfil"
-                className="flex items-center gap-2 rounded-full border border-line bg-ink-800/70 py-1 pl-1 pr-3 text-xs font-medium text-mute"
+                className="rounded-full border border-line bg-ink-800/70 px-3 py-1.5 text-xs font-medium text-mute"
               >
-                <Avatar name={user.username} />
-                <span className="max-w-[10ch] truncate">
-                  {user.username ? `@${user.username}` : "Mi cuenta"}
-                </span>
+                {user.username ? `@${user.username}` : "Mi cuenta"}
               </Link>
             ) : (
               <Link
@@ -128,11 +118,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {!bare && (
         <nav className="safe-b fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-xl px-4 pb-3">
-          <div className="relative grid grid-cols-4 rounded-3xl border border-line bg-ink-900/90 p-1.5 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+          <div className="relative grid grid-cols-5 rounded-3xl border border-line bg-ink-900/90 p-1.5 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
             {idx >= 0 && (
               <span
                 aria-hidden
-                className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-2xl bg-coral/10 ring-1 ring-coral/25 transition-transform duration-300 ease-out"
+                className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-2xl bg-coral/10 ring-1 ring-coral/25 transition-transform duration-300 ease-out"
                 style={{ transform: `translateX(${idx * 100}%)` }}
               />
             )}
@@ -144,15 +134,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   key={t.href}
                   href={t.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative z-10 flex flex-col items-center gap-1 py-2.5 text-[11px] transition-colors ${
+                  className={`relative z-10 flex flex-col items-center gap-1 py-2.5 text-[10px] transition-colors ${
                     active ? "font-bold text-coral" : "font-semibold text-mute"
                   }`}
                 >
-                  <Icon
-                    size={21}
-                    strokeWidth={active ? 2.2 : 1.7}
-                    className={active ? "scale-110 transition-transform" : "transition-transform"}
-                  />
+                  <Icon size={20} strokeWidth={active ? 2.2 : 1.7} />
                   {t.label}
                 </Link>
               );
