@@ -1,5 +1,6 @@
 import { getMatchDetail } from "@/lib/rapid-match-detail";
 import { getMatchStats, pairStats } from "@/lib/rapid-match-stats";
+import { getTeamLogo } from "@/lib/rapid-teams";
 import {
   getRapidAnalisis,
   RapidAnalisisError,
@@ -18,12 +19,7 @@ export async function GET(
   }
 
   try {
-    const [detail, stats, analysis] = await Promise.all([
-      getMatchDetail(matchId),
-      getMatchStats(matchId),
-      getRapidAnalisis(matchId).catch(() => null),
-    ]);
-
+    const detail = await getMatchDetail(matchId);
     if (!detail) {
       return Response.json(
         { error: "Partido no encontrado" },
@@ -31,16 +27,31 @@ export async function GET(
       );
     }
 
+    const [stats, homeLogo, awayLogo, analysis] = await Promise.all([
+      getMatchStats(matchId).catch(() => []),
+      getTeamLogo(detail.homeTeam.id).catch(() => null),
+      getTeamLogo(detail.awayTeam.id).catch(() => null),
+      getRapidAnalisis(matchId).catch((e) => {
+        if (e instanceof RapidAnalisisError) return null;
+        return null;
+      }),
+    ]);
+
     const pairs = pairStats(stats, detail.homeTeam.id, detail.awayTeam.id);
 
     return Response.json(
-      { detail, stats: pairs, analysis },
+      {
+        detail: {
+          ...detail,
+          homeLogo,
+          awayLogo,
+        },
+        stats: pairs,
+        analysis,
+      },
       { headers: { "Cache-Control": "private, max-age=60" } },
     );
   } catch (e) {
-    if (e instanceof RapidAnalisisError) {
-      return Response.json({ error: e.message }, { status: e.status });
-    }
     console.error("GET /api/rapid/partido/[id] failed", e);
     return Response.json(
       { error: (e as Error).message || "Error interno" },
