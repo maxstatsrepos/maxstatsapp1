@@ -24,10 +24,6 @@ interface DateRes {
   matches: RapidMatch[];
 }
 
-interface ByLeagueRes {
-  matches?: RapidMatch[];
-}
-
 export async function getMatchesByDate(date: string): Promise<RapidMatch[]> {
   const res = await rapidGet<DateRes>(
     "football-get-matches-by-date",
@@ -37,30 +33,30 @@ export async function getMatchesByDate(date: string): Promise<RapidMatch[]> {
   return res?.matches ?? [];
 }
 
-export async function getMatchesByLeague(
-  leagueId: number,
-  season?: string,
-): Promise<RapidMatch[]> {
-  const params: Record<string, string | number> = { leagueId };
-  if (season) params.season = season;
-  const res = await rapidGet<ByLeagueRes>(
-    "football-get-all-matches-by-league",
-    params,
-    300,
-  );
-  return res?.matches ?? [];
-}
-
-export async function getMatchesByDateAndLeague(
+/** Partidos de una liga en una fecha concreta (filtra en servidor). */
+export async function getMatchesByDateAndLeagueId(
   date: string,
   leagueId: number,
 ): Promise<RapidMatch[]> {
-  const res = await rapidGet<DateRes>(
-    "football-get-matches-by-date-and-league",
-    { date, leagueId },
-    300,
+  const all = await getMatchesByDate(date);
+  return all.filter((m) => m.leagueId === leagueId);
+}
+
+/** Partidos de una liga en un rango de fechas (hoy..+N días). */
+export async function getLeagueMatches(
+  leagueId: number,
+  daysAhead = 7,
+): Promise<RapidMatch[]> {
+  const dates: string[] = [];
+  for (let i = 0; i <= daysAhead; i++) {
+    const d = new Date(Date.now() + i * 86400000);
+    dates.push(d.toISOString().slice(0, 10));
+  }
+  const results = await Promise.all(
+    dates.map((d) => getMatchesByDate(d).catch(() => [] as RapidMatch[])),
   );
-  return res?.matches ?? [];
+  const all = results.flat().filter((m) => m.leagueId === leagueId);
+  return all;
 }
 
 export async function getLiveMatches(): Promise<RapidMatch[]> {
