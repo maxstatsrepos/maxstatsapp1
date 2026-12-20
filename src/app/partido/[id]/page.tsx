@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronLeft, Clock, MapPin } from "lucide-react";
+import { ChevronLeft, Clock, MapPin, Sparkles } from "lucide-react";
 import Crest from "@/components/Crest";
-import { ErrorBox } from "@/components/ui";
+import { Bar, ErrorBox, Ring } from "@/components/ui";
 import StatsCard from "@/components/StatsCard";
+import { fechaLocal } from "@/lib/time";
 
 interface Detail {
   matchId: number;
@@ -15,9 +16,7 @@ interface Detail {
   homeTeam: { id: number; name: string };
   awayTeam: { id: number; name: string };
   matchTimeUTC: string;
-  started: boolean;
   finished: boolean;
-  coverageLevel?: string;
 }
 
 interface StatPair {
@@ -30,10 +29,16 @@ interface StatPair {
   isMajor?: boolean;
 }
 
-export default function PartidoRapid() {
+interface Analysis {
+  prob: Record<string, number>;
+  ia: string | null;
+}
+
+export default function Partido() {
   const { id } = useParams<{ id: string }>();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [stats, setStats] = useState<StatPair[]>([]);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,6 +50,7 @@ export default function PartidoRapid() {
         if (!r.ok) throw new Error(j.error || "Error al cargar");
         setDetail(j.detail);
         setStats(j.stats ?? []);
+        setAnalysis(j.analysis ?? null);
       })
       .catch((e) => setError((e as Error).message));
   }, [id]);
@@ -52,10 +58,7 @@ export default function PartidoRapid() {
   if (error)
     return (
       <div>
-        <Link
-          href="/partidos"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-mute"
-        >
+        <Link href="/partidos" className="mb-4 inline-flex items-center gap-1 text-sm text-mute">
           <ChevronLeft size={16} aria-hidden /> Partidos
         </Link>
         <ErrorBox message={error} onRetry={() => location.reload()} />
@@ -65,10 +68,7 @@ export default function PartidoRapid() {
   if (!detail)
     return (
       <div>
-        <Link
-          href="/partidos"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-mute"
-        >
+        <Link href="/partidos" className="mb-4 inline-flex items-center gap-1 text-sm text-mute">
           <ChevronLeft size={16} aria-hidden /> Partidos
         </Link>
         <div className="card p-6 text-center text-sm text-mute">
@@ -77,21 +77,20 @@ export default function PartidoRapid() {
       </div>
     );
 
-  const fecha = new Date(detail.matchTimeUTC).toLocaleString("es", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const p = analysis?.prob;
+  const maxp = p ? Math.max(p["1"], p.X, p["2"]) : 0;
+  const pred = p
+    ? maxp === p["1"]
+      ? detail.homeTeam.name
+      : maxp === p["2"]
+        ? detail.awayTeam.name
+        : "Empate"
+    : "";
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/partidos"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-mute"
-      >
-        <ChevronLeft size={16} aria-hidden /> Partidos
+      <Link href={`/ligas/${detail.leagueId}`} className="mb-4 inline-flex items-center gap-1 text-sm text-mute">
+        <ChevronLeft size={16} aria-hidden /> {detail.leagueName}
       </Link>
 
       <section className="card animate-fade-up p-5">
@@ -112,19 +111,63 @@ export default function PartidoRapid() {
             </p>
           </div>
         </div>
-
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-mute">
           <span className="flex items-center gap-1">
             <MapPin size={12} aria-hidden /> {detail.leagueName}
           </span>
           <span className="flex items-center gap-1">
-            <Clock size={12} aria-hidden /> {fecha}
+            <Clock size={12} aria-hidden /> {fechaLocal(detail.matchTimeUTC)}
           </span>
-          {detail.coverageLevel && (
-            <span className="badge badge-live">{detail.coverageLevel}</span>
-          )}
         </div>
       </section>
+
+      {p && (
+        <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-coral/25 bg-gradient-to-br from-coral/10 via-ink-900/40 to-coral-soft/5 p-5">
+          <div className="relative flex items-center gap-5">
+            <Ring value={maxp} size={104} stroke={9}>
+              <span className="text-2xl font-bold tnum">{maxp.toFixed(0)}%</span>
+            </Ring>
+            <div className="min-w-0">
+              <p className="label text-coral">Predicción</p>
+              <p className="mt-1 truncate text-xl font-bold">{pred}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {p && (
+        <section className="card p-5">
+          <p className="label mb-4">Probabilidades 1X2</p>
+          <div className="space-y-3.5">
+            {[
+              { l: "Local", v: p["1"], c: "#f95c4b" },
+              { l: "Empate", v: p.X, c: "#a69b98" },
+              { l: "Visitante", v: p["2"], c: "#ff9a8b" },
+            ].map((r, i) => (
+              <div key={r.l}>
+                <div className="mb-1.5 flex justify-between text-sm">
+                  <span className="text-slate-300">{r.l}</span>
+                  <span className="font-bold tnum" style={{ color: r.c }}>
+                    {r.v.toFixed(1)}%
+                  </span>
+                </div>
+                <Bar value={r.v} color={r.c} delay={i * 120} marker={50} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {analysis?.ia && (
+        <section className="animate-fade-up rounded-3xl border border-coral/20 bg-gradient-to-br from-coral/10 to-coral-soft/5 p-5">
+          <p className="label flex items-center gap-1.5 text-coral">
+            <Sparkles size={13} aria-hidden /> Análisis de Max
+          </p>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-slate-200">
+            {analysis.ia}
+          </p>
+        </section>
+      )}
 
       <StatsCard
         stats={stats}
