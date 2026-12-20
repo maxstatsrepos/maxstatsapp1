@@ -1,13 +1,13 @@
 /* MaxStats service worker — offline shell, caché de assets y logos */
-const VERSION = "v2";
+const VERSION = "v4";
 const STATIC = `ms-static-${VERSION}`;
 const PAGES = `ms-pages-${VERSION}`;
 const IMAGES = `ms-images-${VERSION}`;
 const PRECACHE = [
   "/offline.html",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/maskable-512.png",
+  "/icons/icon-192-v2.png",
+  "/icons/icon-512-v2.png",
+  "/icons/maskable-512-v2.png",
 ];
 
 // Dominios de imágenes permitidos para cachear (evita tracking pixels de terceros)
