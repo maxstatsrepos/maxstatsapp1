@@ -4,15 +4,18 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import Crest from "@/components/Crest";
-import { emblemaUrl } from "@/lib/competitions";
 import SearchInput from "@/components/SearchInput";
 import { matches } from "@/lib/normalize";
 
 interface Liga {
   id: number;
   name: string;
-  localizedName: string;
-  countryid: number;
+  localizedName?: string;
+  longName?: string;
+  countryId?: number;
+  hasActiveGames?: boolean;
+  liveGames?: number;
+  totalGames?: number;
 }
 
 export default function Ligas() {
@@ -32,7 +35,9 @@ export default function Ligas() {
 
   const filtradas = useMemo(() => {
     if (!ligas) return null;
-    return ligas.filter((l) => matches(l.localizedName || l.name, q));
+    return ligas.filter((l) =>
+      matches(l.localizedName || l.name || l.longName || "", q),
+    );
   }, [ligas, q]);
 
   return (
@@ -63,7 +68,15 @@ export default function Ligas() {
               <p className="text-[15px] font-semibold leading-tight">
                 {c.localizedName || c.name}
               </p>
+              {c.longName && c.longName !== c.name && (
+                <p className="mt-0.5 text-xs text-mute">{c.longName}</p>
+              )}
             </div>
+            {typeof c.liveGames === "number" && c.liveGames > 0 && (
+              <span className="badge badge-live absolute bottom-3 left-4">
+                ● {c.liveGames} en vivo
+              </span>
+            )}
             <ChevronRight
               size={16}
               className="absolute right-4 top-4 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-coral"
