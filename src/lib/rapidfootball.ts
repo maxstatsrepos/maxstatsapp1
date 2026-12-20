@@ -10,7 +10,7 @@ interface RapidEnvelope<T> {
 }
 
 /**
- * Cliente genérico para la API de RapidAPI (free-api-live-football-data).
+ * Cliente genérico para RapidAPI (free-api-live-football-data).
  * Desenvuelve { status, response } y cachea en la tabla `cache`.
  */
 export async function rapidGet<T>(
