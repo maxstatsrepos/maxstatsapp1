@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, CircleUserRound, House, Ticket } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./Providers";
 
 const TABS = [
@@ -15,16 +15,25 @@ const TABS = [
     match: (p: string) =>
       p.startsWith("/partidos") ||
       p.startsWith("/partido") ||
-      p.startsWith("/ligas"),
+      p.startsWith("/ligas") ||
+      p.startsWith("/paises"),
   },
-  { href: "/apuestas", label: "Apuestas", icon: Ticket, match: (p: string) => p.startsWith("/apuestas") },
+  {
+    href: "/apuestas",
+    label: "Apuestas",
+    icon: Ticket,
+    match: (p: string) => p.startsWith("/apuestas"),
+  },
   {
     href: "/perfil",
     label: "Perfil",
     icon: CircleUserRound,
-    match: (p: string) => p.startsWith("/perfil") || p.startsWith("/terminos"),
+    match: (p: string) =>
+      p.startsWith("/perfil") || p.startsWith("/terminos"),
   },
 ];
+
+const BARE_ROUTES = ["/entrar"];
 
 export function Logo({ size = 36 }: { size?: number }) {
   return (
@@ -48,19 +57,47 @@ export function Logo({ size = 36 }: { size?: number }) {
   );
 }
 
+function Avatar({ name }: { name: string | null }) {
+  const initial = name ? Array.from(name)[0]?.toUpperCase() : "U";
+  return (
+    <span
+      aria-hidden
+      className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-coral/25 to-coral-soft/15 text-[11px] font-bold text-coral ring-1 ring-coral/25"
+    >
+      {initial}
+    </span>
+  );
+}
+
 export default function AppShell({ children }: { children: ReactNode }) {
-  const path = usePathname();
+  const path = usePathname() ?? "/";
   const { user } = useAuth();
-  const bare = path.startsWith("/entrar");
+  const bare = BARE_ROUTES.some((r) => path.startsWith(r));
   const idx = TABS.findIndex((t) => t.match(path));
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-xl">
       {!bare && (
-        <header className="safe-t sticky top-0 z-30 border-b border-line/60 bg-ink-950/80 backdrop-blur-xl">
-          <div className="flex items-center justify-between px-5 py-3">
+        <header
+          className={`safe-t sticky top-0 z-30 bg-ink-950/80 backdrop-blur-xl transition-[border-color,padding] duration-200 ${
+            scrolled ? "border-b border-line/80" : "border-b border-transparent"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between px-5 transition-[padding] duration-200 ${
+              scrolled ? "py-2" : "py-3"
+            }`}
+          >
             <Link href="/" className="flex items-center gap-2.5">
-              <Logo size={30} />
+              <Logo size={scrolled ? 26 : 30} />
               <span className="text-[17px] font-bold tracking-tight">
                 Max<span className="text-coral">Stats</span>
               </span>
@@ -68,9 +105,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
             {user ? (
               <Link
                 href="/perfil"
-                className="rounded-full border border-line bg-ink-800/70 px-3 py-1.5 text-xs font-medium text-mute"
+                className="flex items-center gap-2 rounded-full border border-line bg-ink-800/70 py-1 pl-1 pr-3 text-xs font-medium text-mute"
               >
-                {user.username ? `@${user.username}` : "Mi cuenta"}
+                <Avatar name={user.username} />
+                <span className="max-w-[10ch] truncate">
+                  {user.username ? `@${user.username}` : "Mi cuenta"}
+                </span>
               </Link>
             ) : (
               <Link
@@ -108,7 +148,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     active ? "font-bold text-coral" : "font-semibold text-mute"
                   }`}
                 >
-                  <Icon size={21} strokeWidth={active ? 2.2 : 1.7} />
+                  <Icon
+                    size={21}
+                    strokeWidth={active ? 2.2 : 1.7}
+                    className={active ? "scale-110 transition-transform" : "transition-transform"}
+                  />
                   {t.label}
                 </Link>
               );
