@@ -8,7 +8,6 @@ export interface RapidTeamRef {
 export interface RapidMatchDetailData {
   matchId: number;
   matchName: string;
-  matchRound?: number;
   leagueId: number;
   leagueName: string;
   leagueRoundName?: number;
@@ -19,7 +18,6 @@ export interface RapidMatchDetailData {
   matchTimeUTCDate: string;
   started: boolean;
   finished: boolean;
-  gender?: string;
   coverageLevel?: string;
 }
 
