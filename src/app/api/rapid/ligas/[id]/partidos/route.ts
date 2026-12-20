@@ -1,4 +1,9 @@
-import { getMatchesByLeague, isScheduled, withTeamLogos } from "@/lib/rapid-matches";
+import {
+  getLeagueMatches,
+  isScheduled,
+  withTeamLogos,
+  type RapidMatch,
+} from "@/lib/rapid-matches";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +16,13 @@ export async function GET(
   if (!Number.isInteger(leagueId)) {
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
-  const season = new URL(req.url).searchParams.get("season") ?? undefined;
+  const days = Number(new URL(req.url).searchParams.get("days") ?? "7");
 
   try {
-    let matches = await getMatchesByLeague(leagueId, season);
+    let matches: RapidMatch[] = await getLeagueMatches(
+      leagueId,
+      Number.isInteger(days) && days > 0 ? days : 7,
+    );
     matches = matches.filter(isScheduled);
     matches = await withTeamLogos(matches).catch(() => matches);
 
