@@ -1,5 +1,9 @@
 import { getMatchDetail } from "@/lib/rapid-match-detail";
 import { getMatchStats, pairStats } from "@/lib/rapid-match-stats";
+import {
+  getRapidAnalisis,
+  RapidAnalisisError,
+} from "@/lib/rapid-analysis";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +18,10 @@ export async function GET(
   }
 
   try {
-    const [detail, stats] = await Promise.all([
+    const [detail, stats, analysis] = await Promise.all([
       getMatchDetail(matchId),
       getMatchStats(matchId),
+      getRapidAnalisis(matchId).catch(() => null),
     ]);
 
     if (!detail) {
@@ -26,17 +31,16 @@ export async function GET(
       );
     }
 
-    const pairs = pairStats(
-      stats,
-      detail.homeTeam.id,
-      detail.awayTeam.id,
-    );
+    const pairs = pairStats(stats, detail.homeTeam.id, detail.awayTeam.id);
 
     return Response.json(
-      { detail, stats: pairs },
+      { detail, stats: pairs, analysis },
       { headers: { "Cache-Control": "private, max-age=60" } },
     );
   } catch (e) {
+    if (e instanceof RapidAnalisisError) {
+      return Response.json({ error: e.message }, { status: e.status });
+    }
     console.error("GET /api/rapid/partido/[id] failed", e);
     return Response.json(
       { error: (e as Error).message || "Error interno" },
